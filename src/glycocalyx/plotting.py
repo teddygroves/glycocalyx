@@ -2,6 +2,11 @@ import numpy as np
 from matplotlib import pyplot as plt
 
 
+def get_sign_probability(arr):
+    prob_gt_zero = (arr > 0).mean().item()
+    return prob_gt_zero if prob_gt_zero > 0.5 else 1 - prob_gt_zero
+
+
 def resid_scatter(msts, idata, qlow=0.25, qhigh=0.75, colorcol="lectin"):
     dim = ["chain", "draw"]
     points = msts.with_columns(
@@ -60,7 +65,6 @@ def forestplot(ax, ts, xlabel="Test statistic", qlow=0.025, qhigh=0.975):
             label="posterior mean" if i == 0 else "",
         )
     ax.set_yticks(ytickys, [""] + list(ts.keys()) + [""])
-    # az.plot_forest(ts, ax=ax, combined=True, textsize=12, linewidth=3, hdi_prob=0.95);
     ax.axvline(0.0, linestyle="--", color="black")
     ax.set(title="", xlabel=xlabel)
     ax.tick_params(axis="y", which="both", left=False, right=False)

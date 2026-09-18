@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import polars as pl
 
 from glycocalyx.plotting import forestplot
+from glycocalyx.util import get_sign_probability
 
 ROOT = Path(__file__).parent.parent
 PLOT_DIR = ROOT / "plots"
@@ -25,7 +26,8 @@ def hierarchical_prior(sd: float):
 def bcgcx_forestplot(mcmc):
     f, ax = plt.subplots()
     effect = mcmc.posterior["treatment"]
-    ts = {"treatment_effect": effect}
+    sp = get_sign_probability(effect)
+    ts = {f"treatment_effect (SP: {sp:.2f})": effect}
     ax = forestplot(ax, ts, xlabel="Treatment effect")
     return f, ax
 
@@ -109,12 +111,13 @@ def main():
         data=means.to_pandas(),
         priors=priors,
     )
+    print(model)
     mcmc = model.fit()
     mcmc = model.predict(mcmc, inplace=False, kind="response")
     f, _ = plot_result(means, mcmc)
-    f.savefig(PLOT_DIR / "blood_cell_gcx_ppc.svg")
+    f.savefig(PLOT_DIR / "rbc_gcx_ppc.svg")
     f, _ = bcgcx_forestplot(mcmc)
-    f.savefig(PLOT_DIR / "blood_cell_gcx.svg")
+    f.savefig(PLOT_DIR / "rbc_gcx.svg")
 
 
 if __name__ == "__main__":

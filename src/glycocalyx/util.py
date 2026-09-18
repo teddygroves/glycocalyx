@@ -1,6 +1,11 @@
 import polars as pl
 
 
+def get_sign_probability(arr):
+    prob_gt_zero = (arr > 0).mean().item()
+    return prob_gt_zero if prob_gt_zero > 0.5 else 1 - prob_gt_zero
+
+
 def standardise(expr: pl.Expr):
     return (expr - expr.mean()) / expr.std()
 

@@ -7,12 +7,12 @@ import numpy as np
 import polars as pl
 
 from glycocalyx.plotting import forestplot
+from glycocalyx.util import get_sign_probability
 
 ROOT = Path(__file__).parent.parent
 PLOT_DIR = ROOT / "plots"
 RAW_DATA_FILE = ROOT / "data" / "raw" / "endo_gcx_25_08_2026.csv"
 FORMULA_INTENSITY = "log_intensity_ratio_gcx ~ 1 + treatment + mouse_id"
-FORMULA_SIGMA = "sigma ~ capillary_id"
 
 
 def hierarchical_prior(sd: float):
@@ -26,7 +26,8 @@ def hierarchical_prior(sd: float):
 def bcgcx_forestplot(mcmc):
     f, ax = plt.subplots()
     effect = mcmc.posterior["treatment"]
-    ts = {"treatment_effect": effect}
+    sp = get_sign_probability(effect)
+    ts = {f"treatment_effect (SP: {sp:.2f})": effect}
     ax = forestplot(ax, ts, xlabel="Treatment effect")
     return f, ax
 
@@ -89,10 +90,11 @@ def main():
     }
     model = bmb.Model(
         formula=bmb.Formula(FORMULA_INTENSITY),
-        family="t",
+        # family="t",
         data=msts.to_pandas(),
         priors=priors,
     )
+    print(model)
     mcmc = model.fit()
     mcmc = model.predict(mcmc, inplace=False, kind="response")
     f, _ = plot_result(msts, mcmc)
