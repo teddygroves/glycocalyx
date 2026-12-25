@@ -1,0 +1,15 @@
+﻿Test statistic,Parameter,Contrast,Mean,2.5%,97.5%,P(TS > 0),SP
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), WGA",pial arteriole - penetrating arteriole,0.1434008148949,-0.07865578999999992,0.3751471875,0.89475,0.89475
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), WGA",pial arteriole - arteriolar branch point,-0.278861573937225,-0.4468545,-0.11050946999999996,0.00025,0.99975
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), WGA",penetrating arteriole - arteriolar branch point,-0.422262388832125,-0.6757672750000001,-0.16794801749999996,0.00075,0.99925
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), WGA",pial venule - ascending venule,0.135709656783635,-0.07002301500000035,0.3434479000000001,0.9055,0.9055
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), WGA",pial venule - venular branch point,-0.1300461677065,-0.38058427499999997,0.12158964999999973,0.153,0.847
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), WGA",ascending venule - venular branch point,-0.26575582449013496,-0.49597027499999985,-0.041603449999999986,0.0115,0.9885
+vessel_average,"Relative glycocalyx intensity (standardized normalized log scale), WGA",arterioles - venules,2.17549120190982,2.0420191608333336,2.3043306475,1.0,1.0
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), LEA",pial arteriole - penetrating arteriole,0.338451283825,0.09622055249999999,0.583927375,0.9965,0.9965
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), LEA",pial arteriole - arteriolar branch point,-0.0132372797331,-0.27236422499999996,0.24814152500000006,0.462,0.538
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), LEA",penetrating arteriole - arteriolar branch point,-0.35168856355809996,-0.69057727,-0.023997397499999965,0.0195,0.9805
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), LEA",pial venule - ascending venule,0.43836216197091005,0.19481829925000002,0.6740828000000001,0.99975,0.99975
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), LEA",pial venule - venular branch point,-0.11760531779009999,-0.3225318999999999,0.09606480000000013,0.135,0.865
+vessel_effect,"Relative glycocalyx intensity (standardized normalized log scale), LEA",ascending venule - venular branch point,-0.55596747976101,-0.82877425,-0.27917204999999984,0.0,1.0
+vessel_average,"Relative glycocalyx intensity (standardized normalized log scale), LEA",arterioles - venules,0.9328221485638867,0.7796130925000001,1.0856615600000001,1.0,1.0

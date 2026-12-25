@@ -20,6 +20,61 @@ GROUP_COLS = ["lectin", "mouse", "vessel_type", "contour_in_vessel_type"]
 SEED = 1234
 
 
+VESSEL_NAMES = {
+    "pa": "pial arteriole", "pea": "penetrating arteriole",
+    "bp_a": "arteriolar branch point", "bp_v": "venular branch point",
+    "pv": "pial venule", "av": "ascending venule", "c": "capillary",
+    "cap": "capillary",
+}
+
+
+def export_ppc(chunks, response, filename, quantiles=(0.025, 0.975)):
+    """Write the actual scatter and vlines inputs, retaining original row IDs."""
+    import csv
+
+    folder = ROOT / "data" / "results" / Path(__file__).stem
+    folder.mkdir(parents=True, exist_ok=True)
+    ids = ("mouse", "mouse_id", "treatment", "lectin", "vessel_type",
+           "vessel", "vessel_id", "capillary_id", "roi", "contour_in_vessel_type",
+           "time_rel_min", "size")
+    metadata = [key for key in ids if key in chunks[0][0].columns]
+    bounds = [f"Predictive {100 * q:g}%" for q in quantiles]
+    with (folder / filename).open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["Observation index", *metadata, "Response", "Plot x",
+                         "Observed", *bounds])
+        for frame, index, x, low, high in chunks:
+            columns = [frame[index], *(frame[key] for key in metadata)]
+            columns.extend([[response] * len(frame), x, frame[response], low, high])
+            writer.writerows(zip(*(list(col) for col in columns), strict=True))
+
+
+def export_ts(effects, filename):
+    """Save one posterior mean and equal-tailed 95% interval per contrast."""
+    import csv
+
+    path = ROOT / "data" / "results" / Path(__file__).stem / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for (label, parameter, contrast), effect in effects.items():
+        # Keep chain and draw together, but never pool distinct contrasts.
+        extra = [d for d in effect.dims if d not in ("chain", "draw")]
+        draws = np.asarray(effect.transpose("chain", "draw", *extra))
+        if draws.size != draws.shape[0] * draws.shape[1]:
+            raise ValueError(f"Expected a single contrast for {label}: {draws.shape}")
+        if not draws.size or not np.isfinite(draws).all():
+            raise ValueError(f"Missing or non-finite posterior draws for {label}")
+        lower, upper = np.quantile(draws, [0.025, 0.975])
+        p_positive = float((draws > 0).mean())
+        sp = max(p_positive, 1 - p_positive)
+        rows.append([label, parameter, contrast, draws.mean(), lower, upper, p_positive, sp])
+    with path.open("w", newline="", encoding="utf-8-sig") as output:
+        writer = csv.writer(output)
+        writer.writerow(["Test statistic", "Parameter", "Contrast", "Mean", "2.5%", "97.5%", "P(TS > 0)", "SP"])
+        writer.writerows(rows)
+    return rows
+
+
 def jsonize(d: dict):
     def jsonize_value(val):
         if isinstance(val, int):
@@ -54,7 +109,7 @@ LectinVesselType = pl.Enum(
 )
 
 
-def resid_scatter(msts, idata, qlow=0.25, qhigh=0.975, colorcol="lectin"):
+def resid_scatter(msts, idata, qlow=0.025, qhigh=0.975, colorcol="lectin"):
     dim = ["chain", "draw"]
     points = msts.with_row_index(name="idata_index").sort(colorcol)
     points = points.with_row_index(name="index").with_columns(
@@ -65,6 +120,10 @@ def resid_scatter(msts, idata, qlow=0.25, qhigh=0.975, colorcol="lectin"):
         .quantile(qhigh, dim=dim)
         .values[points["idata_index"]],
         x=pl.col("index") / len(points),
+    )
+    export_ppc(
+        [(points, "idata_index", points["x"], points["qlow"], points["qhigh"])],
+        "ln_y_norm_mean_std", f"resid_scatter_{colorcol}.csv", (qlow, qhigh),
     )
     f, ax = plt.subplots()
     for (groupname,), subdf in points.group_by(colorcol):
@@ -79,7 +138,7 @@ def resid_scatter(msts, idata, qlow=0.25, qhigh=0.975, colorcol="lectin"):
         points["qlow"],
         points["qhigh"],
         zorder=-1,
-        label="2.5%-97.5% posterior predictive interval",
+        label=f"{100 * qlow:g}%-{100 * qhigh:g}% posterior predictive interval",
         color="gainsboro",
     )
     ax.set(
@@ -190,6 +249,7 @@ def analyse():
             PLOT_DIR / f"resid_scatter_{colorcol}.svg",
             bbox_inches="tight",
         )
+    parameter = "Relative glycocalyx intensity (standardized normalized log scale)"
     # vessel type figure
     lectins = ["wga", "lea"]
     vt_comps = [
@@ -203,6 +263,7 @@ def analyse():
     arterioles = ["pa", "pea", "bp_a"]
     venules = ["pv", "av", "bp_v"]
     ts = {}
+    table = {}
     for lt in lectins:
         for vta, vtb in vt_comps:
             t = (
@@ -222,6 +283,8 @@ def analyse():
                 f" (SP={round(sp, 2)})"
             )
             ts[name] = t
+            contrast = f"{VESSEL_NAMES[vta]} - {VESSEL_NAMES[vtb]}"
+            table[("vessel_effect", f"{parameter}, {lt.upper()}", contrast)] = t
         arteriole_effect, venule_effect = (
             (
                 idata.posterior["a_vessel_type"].sel(vessel_type=vtypelist)
@@ -239,11 +302,14 @@ def analyse():
             f" (SP={round(sp, 2)})"
         )
         ts[name] = t
+        table[("vessel_average", f"{parameter}, {lt.upper()}", "arterioles - venules")] = t
     f, ax = plt.subplots(figsize=[15, 8])
+    export_ts(table, "vessel_effects.csv")
     ax = forestplot(ax, ts)
     f.savefig(PLOT_DIR / "vessel_effects.svg", bbox_inches="tight", dpi=300)
     # lectin figure
     ts = {}
+    table = {}
     for vt in idata.posterior.coords["vessel_type"].values:
         wga = idata.posterior["a_lectin_vessel_type"].sel(
             lectin_vessel_type=f"wga:{vt}"
@@ -259,7 +325,9 @@ def analyse():
             f"vessel type {vt} (SP={round(sp, 2)})"
         )
         ts[name] = t
-    for name, vtypelist in [("arterioles", arterioles), ("venules", venules)]:
+        vessel = VESSEL_NAMES.get(str(vt), str(vt))
+        table[("lectin_interaction", f"{parameter}, {vessel}", "WGA - LEA")] = t
+    for group, vtypelist in [("arterioles", arterioles), ("venules", venules)]:
         t = idata.posterior["a_lectin_vessel_type"].sel(
             lectin_vessel_type=[f"wga:{vt}" for vt in vtypelist]
         ).mean(dim=["lectin_vessel_type"]) - idata.posterior[
@@ -271,10 +339,12 @@ def analyse():
         sp = max(k, 1 - k)
         name = (
             "Average lectin effect difference: wga - lea, "
-            f"{name} (SP={round(sp, 2)})"
+            f"{group} (SP={round(sp, 2)})"
         )
         ts[name] = t
+        table[("lectin_interaction_average", f"{parameter}, {group}", "WGA - LEA")] = t
     f, ax = plt.subplots(figsize=[15, 8])
+    export_ts(table, "lectin_effects.csv")
     ax = forestplot(ax, ts)
     f.savefig(PLOT_DIR / "lectin_effects.svg", bbox_inches="tight", dpi=300)
 

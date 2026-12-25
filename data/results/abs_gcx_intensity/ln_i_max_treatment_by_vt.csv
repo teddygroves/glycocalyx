@@ -1,0 +1,6 @@
+﻿Test statistic,Parameter,Contrast,Mean,2.5%,97.5%,P(TS > 0),SP
+ln_i_max,"Peak glycocalyx fluorescence intensity (standardized natural log), capillary",Saline - Hep/Hyal,0.2706975011008058,-0.22423218713105078,0.7470934612758652,0.868,0.868
+ln_i_max,"Peak glycocalyx fluorescence intensity (standardized natural log), pial arteriole",Saline - Hep/Hyal,0.08852462054317518,-0.4319714233108232,0.590912117111057,0.64375,0.64375
+ln_i_max,"Peak glycocalyx fluorescence intensity (standardized natural log), penetrating arteriole",Saline - Hep/Hyal,0.4675807068562013,-0.04874662935525126,0.9650858152440199,0.96175,0.96175
+ln_i_max,"Peak glycocalyx fluorescence intensity (standardized natural log), pial venule",Saline - Hep/Hyal,0.20672117468010853,-0.3260112686044488,0.7154773949517912,0.794,0.794
+ln_i_max,"Peak glycocalyx fluorescence intensity (standardized natural log), overall",Saline - Hep/Hyal,0.2542755006931617,-0.26377309709438385,0.7513683036589011,0.8475,0.8475

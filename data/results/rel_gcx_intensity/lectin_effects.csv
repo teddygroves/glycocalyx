@@ -1,0 +1,9 @@
+﻿Test statistic,Parameter,Contrast,Mean,2.5%,97.5%,P(TS > 0),SP
+lectin_interaction,"Relative glycocalyx intensity (standardized normalized log scale), pial arteriole",WGA - LEA,0.0,0.0,0.0,0.0,1.0
+lectin_interaction,"Relative glycocalyx intensity (standardized normalized log scale), penetrating arteriole",WGA - LEA,0.19407077637508377,-0.106191041475,0.48795793075000005,0.8915,0.8915
+lectin_interaction,"Relative glycocalyx intensity (standardized normalized log scale), arteriolar branch point",WGA - LEA,0.26360842326731904,-0.024880018499999997,0.5550241672499999,0.96325,0.96325
+lectin_interaction,"Relative glycocalyx intensity (standardized normalized log scale), venular branch point",WGA - LEA,-1.1795718521036842,-1.4541539892500002,-0.9061758481,0.0,1.0
+lectin_interaction,"Relative glycocalyx intensity (standardized normalized log scale), pial venule",WGA - LEA,-1.1933264391409177,-1.4021030975,-0.99558343775,0.0,1.0
+lectin_interaction,"Relative glycocalyx intensity (standardized normalized log scale), ascending venule",WGA - LEA,-0.8909024721164075,-1.13614551025,-0.65828388725,0.0,1.0
+lectin_interaction_average,"Relative glycocalyx intensity (standardized normalized log scale), arterioles",WGA - LEA,0.15255973321413424,0.007755522758333318,0.2928824465166666,0.98075,0.98075
+lectin_interaction_average,"Relative glycocalyx intensity (standardized normalized log scale), venules",WGA - LEA,-1.0879335877870033,-1.2234461716508334,-0.9485233617500001,0.0,1.0

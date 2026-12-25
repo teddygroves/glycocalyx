@@ -5,9 +5,12 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "arviz>=1.4.0",
+    "bambi>=0.22.0",
     "cmdstanpy>=1.2.5",
     "matplotlib>=3.10.0",
-    "polars[pyarrow]>=1.22.0",
+    "netcdf4>=1.7.6",
+    "polars[pyarrow]==1.31.0",
 ]
 
 [tool.ruff]
